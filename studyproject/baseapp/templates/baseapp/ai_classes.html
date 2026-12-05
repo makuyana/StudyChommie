@@ -1,0 +1,29 @@
+{% extends 'main.html' %}
+
+{% block title %}AI classes{% endblock %}
+
+{% block content %}
+<main class="stack">
+  <div class="section-head">
+    <h1>AI classes for your <span class="mark">module</span></h1>
+  </div>
+  <p class="lede">A tutor hosts Monday to Friday, then sets two tests in the exam format</p>
+  <div class="actions">
+    <a class="btn btn-primary" href="{% url 'ai-create' %}">Open an AI class</a>
+  </div>
+  <div class="list-panel" style="margin-top: 32px">
+    {% for classroom in classrooms %}
+    <a class="room-row" href="{% url 'ai-classroom' classroom.id %}">
+      <span class="code">{{ classroom.module_code }}</span>
+      <span>
+        <span class="room-name">{{ classroom.module_name }}</span>
+        <span class="room-sub">{% if classroom.school %}{{ classroom.school }} · {% endif %}{{ classroom.lesson_count }} lessons · {{ classroom.test_count }} tests</span>
+      </span>
+      <span class="meta">Tutor host</span>
+    </a>
+    {% empty %}
+    <p class="empty">No AI classes yet</p>
+    {% endfor %}
+  </div>
+</main>
+{% endblock %}

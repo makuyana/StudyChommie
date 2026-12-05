@@ -16,6 +16,9 @@
           {% if room.school %} · {{ room.school }}{% endif %}
         </p>
         {% if room.description %}<p class="prose">{{ room.description }}</p>{% endif %}
+        {% if room.is_ai %}
+        <p class="prose"><a class="text-link" href="{% url 'ai-classroom' room.ai_classroom.id %}">Open the AI class</a></p>
+        {% endif %}
         <div class="room-actions">
           {% if request.user.is_authenticated %}
             {% if joined %}

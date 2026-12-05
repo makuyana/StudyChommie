@@ -156,3 +156,39 @@ class ListingForm(forms.Form):
         super().__init__(*args, **kwargs)
         self.fields['description'].widget.attrs['rows'] = 4
         style_fields(self)
+
+
+class ClassroomForm(forms.Form):
+    module_code = forms.CharField(label='Module code', max_length=40)
+    module_name = forms.CharField(label='Module name', max_length=200)
+    school = forms.CharField(label='School', max_length=200, required=False)
+    syllabus = forms.CharField(
+        label='Curriculum',
+        required=False,
+        widget=forms.Textarea,
+        help_text='Paste the syllabus, or upload a text file below',
+    )
+    syllabus_file = forms.FileField(label='Syllabus file', required=False)
+    exam_format = forms.CharField(
+        label='Exam format',
+        widget=forms.Textarea,
+        help_text='Sections, mark split, question types and duration',
+    )
+    books = forms.CharField(
+        label='Recommended books',
+        widget=forms.Textarea,
+        help_text='Titles and the chapters or notes to use',
+    )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.fields['syllabus'].widget.attrs['rows'] = 6
+        self.fields['exam_format'].widget.attrs['rows'] = 4
+        self.fields['books'].widget.attrs['rows'] = 3
+        style_fields(self)
+
+    def clean(self):
+        cleaned = super().clean()
+        if not (cleaned.get('syllabus') or '').strip() and not cleaned.get('syllabus_file'):
+            self.add_error('syllabus', 'Paste a syllabus or upload a file')
+        return cleaned

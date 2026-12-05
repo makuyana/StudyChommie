@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import community, tutor, views
+from . import classroom_views, community, tutor, views
 
 urlpatterns = [
     path('login/', views.login_view, name='login'),
@@ -29,4 +29,11 @@ urlpatterns = [
     path('market/<int:pk>/', community.listing_detail, name='listing'),
     path('market/<int:pk>/edit/', community.listing_edit, name='listing-edit'),
     path('market/<int:pk>/delete/', community.listing_delete, name='listing-delete'),
+    path('ai/', classroom_views.ai_classes, name='ai-classes'),
+    path('ai/new/', classroom_views.ai_create, name='ai-create'),
+    path('ai/<int:pk>/', classroom_views.ai_classroom, name='ai-classroom'),
+    path('ai/<int:pk>/lesson/<int:lesson_id>/', classroom_views.ai_lesson, name='ai-lesson'),
+    path('ai/<int:pk>/test/<int:number>/', classroom_views.ai_test, name='ai-test'),
+    path('ai/<int:pk>/test/<int:number>/result/<int:attempt_id>/', classroom_views.ai_result, name='ai-result'),
+    path('ai/<int:pk>/board/', classroom_views.ai_board, name='ai-board'),
 ]

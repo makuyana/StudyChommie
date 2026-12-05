@@ -1,0 +1,42 @@
+{% extends 'main.html' %}
+{% load ui %}
+
+{% block title %}{{ test.title }}{% endblock %}
+
+{% block content %}
+<main class="narrow">
+  <a class="back" href="{% url 'ai-classroom' classroom.id %}">{% icon "arrow-left" %} {{ classroom.module_code }}</a>
+  <h1 class="page-title">{{ test.title }}</h1>
+  <p class="room-sub">{{ test.duration_minutes }} min</p>
+  {% if test.instructions %}<p class="prose">{{ test.instructions }}</p>{% endif %}
+  {% if best %}
+  <p class="meta" style="margin-top: 12px">Best score {{ best.score|floatformat:"-2" }} of {{ best.max_score|floatformat:"-2" }}</p>
+  {% endif %}
+  <form method="post" action="" style="margin-top: 24px">
+    {% csrf_token %}
+    {% for question in questions %}
+    <fieldset class="question-block">
+      <legend>{{ question.order }}. {{ question.prompt }}</legend>
+      <p class="meta">{{ question.get_kind_display }} · {{ question.marks }} marks</p>
+      {% if question.kind == 'mcq' %}
+        {% for letter, label in question.choice_list %}
+        <label class="choice">
+          <input type="radio" name="q-{{ question.id }}" value="{{ letter }}">
+          <span>{{ letter }}. {{ label }}</span>
+        </label>
+        {% endfor %}
+      {% elif question.kind == 'short' %}
+        <input class="field" name="q-{{ question.id }}" aria-label="Answer {{ question.order }}" style="margin-top: 12px">
+      {% else %}
+        <textarea class="field" name="q-{{ question.id }}" rows="5" aria-label="Answer {{ question.order }}" style="margin-top: 12px"></textarea>
+      {% endif %}
+    </fieldset>
+    {% endfor %}
+    {% if request.user.is_authenticated %}
+    <button class="btn btn-primary" type="submit" style="margin-top: 24px">Hand in</button>
+    {% else %}
+    <a class="btn btn-primary" href="{% url 'login' %}?next={{ request.path }}" style="margin-top: 24px">Log in to hand in</a>
+    {% endif %}
+  </form>
+</main>
+{% endblock %}

@@ -1,0 +1,24 @@
+{% extends 'main.html' %}
+{% load ui %}
+
+{% block title %}Result{% endblock %}
+
+{% block content %}
+<main class="narrow">
+  <a class="back" href="{% url 'ai-test' classroom.id test.number %}">{% icon "arrow-left" %} {{ test.title }}</a>
+  <h1 class="page-title">{{ attempt.score|floatformat:"-2" }} of {{ attempt.max_score|floatformat:"-2" }}</h1>
+  <p class="lede">{% if attempt.source == 'demo' %}Prepared example where a long answer needed a mark{% else %}Marked from the paper{% endif %}</p>
+  {% for response in responses %}
+  <article class="question-block">
+    <p class="meta">{{ response.question.order }}. {{ response.awarded|floatformat:"-2" }} of {{ response.question.marks }}</p>
+    <p style="margin-top: 8px">{{ response.question.prompt }}</p>
+    {% if response.body %}<p class="prose" style="white-space: pre-wrap">{{ response.body }}</p>{% endif %}
+    <p class="prose">{{ response.feedback }}</p>
+  </article>
+  {% endfor %}
+  <div class="actions">
+    <a class="btn btn-secondary" href="{% url 'ai-board' classroom.id %}">Leaderboard</a>
+    <a class="btn btn-quiet" href="{% url 'ai-classroom' classroom.id %}">Back to the week</a>
+  </div>
+</main>
+{% endblock %}

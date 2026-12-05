@@ -7,13 +7,34 @@
   <section class="intro">
     <div>
       <h1>Study rooms for your <span class="mark">course</span></h1>
-      <p class="lede">Students at the same school share past papers, host classes and find people to build with</p>
+      <p class="lede">Students at the same school share past papers, host classes and follow a tutor through the week</p>
       <div class="actions">
         <a class="btn btn-primary" href="{% url 'create-room' %}">Create a room</a>
         <a class="btn btn-secondary" href="{% url 'teammates' %}">Find teammates</a>
       </div>
     </div>
     {% include 'baseapp/_book.html' %}
+  </section>
+
+  <section class="ai-band">
+    <div class="section-head">
+      <h2>AI classes</h2>
+      <a class="text-link" href="{% url 'ai-classes' %}">All AI classes</a>
+    </div>
+    <div class="list-panel">
+      {% for classroom in ai_classrooms %}
+      <a class="room-row" href="{% url 'ai-classroom' classroom.id %}">
+        <span class="code">{{ classroom.module_code }}</span>
+        <span>
+          <span class="room-name">{{ classroom.module_name }}</span>
+          <span class="room-sub">{% if classroom.school %}{{ classroom.school }} · {% endif %}{{ classroom.lesson_count }} lessons · {{ classroom.test_count }} tests</span>
+        </span>
+        <span class="meta">Tutor host</span>
+      </a>
+      {% empty %}
+      <p class="empty">No AI classes yet</p>
+      {% endfor %}
+    </div>
   </section>
 
   <p class="mobile-jumps">

@@ -1,3 +1,4 @@
+from datetime import timedelta
 from decimal import Decimal
 
 from django.conf import settings
@@ -43,6 +44,7 @@ class Room(models.Model):
     description = models.TextField(null=True, blank=True)
     school = models.CharField(max_length=200, blank=True, default='')
     module_code = models.CharField(max_length=40, blank=True, default='')
+    is_ai = models.BooleanField(default=False)
     participants = models.ManyToManyField(User, related_name='participants', blank=True)
     updated = models.DateTimeField(auto_now=True)
     created = models.DateTimeField(auto_now_add=True)
@@ -231,3 +233,181 @@ class TutorExchange(models.Model):
 
     def __str__(self):
         return self.question[:50]
+
+
+class AiClassroom(models.Model):
+    DEMO = 'demo'
+    LIVE = 'live'
+    SOURCE_CHOICES = [
+        (DEMO, 'Prepared example'),
+        (LIVE, 'Tutor'),
+    ]
+
+    room = models.OneToOneField(Room, on_delete=models.CASCADE, related_name='ai_classroom')
+    module_code = models.CharField(max_length=40)
+    module_name = models.CharField(max_length=200)
+    school = models.CharField(max_length=200, blank=True, default='')
+    syllabus = models.TextField(blank=True, default='')
+    syllabus_file = models.FileField(upload_to='syllabi/', blank=True)
+    exam_format = models.TextField()
+    books = models.TextField(blank=True, default='')
+    plan = models.TextField(blank=True, default='')
+    source = models.CharField(max_length=10, choices=SOURCE_CHOICES, default=DEMO)
+    week_start = models.DateField()
+    created_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name='ai_classrooms',
+    )
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['module_code', 'module_name']
+
+    def __str__(self):
+        return f'{self.module_code} {self.module_name}'
+
+
+class Lesson(models.Model):
+    DAYS = ('Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday')
+
+    classroom = models.ForeignKey(AiClassroom, on_delete=models.CASCADE, related_name='lessons')
+    day_index = models.PositiveSmallIntegerField()
+    title = models.CharField(max_length=200)
+    explanation = models.TextField()
+    examples = models.TextField()
+    practice = models.TextField()
+
+    class Meta:
+        ordering = ['day_index']
+        constraints = [
+            models.UniqueConstraint(fields=['classroom', 'day_index'], name='unique_lesson_day'),
+        ]
+
+    def __str__(self):
+        return self.title
+
+    @property
+    def day_name(self):
+        if 0 <= self.day_index < len(self.DAYS):
+            return self.DAYS[self.day_index]
+        return 'Lesson'
+
+    @property
+    def on_date(self):
+        return self.classroom.week_start + timedelta(days=self.day_index)
+
+
+class LessonQuestion(models.Model):
+    lesson = models.ForeignKey(Lesson, on_delete=models.CASCADE, related_name='questions')
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name='lesson_questions'
+    )
+    question = models.TextField()
+    answer = models.TextField()
+    source = models.CharField(max_length=10, default=TutorExchange.DEMO)
+    created = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['created']
+
+    def __str__(self):
+        return self.question[:50]
+
+
+class LessonCompletion(models.Model):
+    lesson = models.ForeignKey(Lesson, on_delete=models.CASCADE, related_name='completions')
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='lesson_completions'
+    )
+    completed = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=['lesson', 'user'], name='unique_lesson_completion'),
+        ]
+
+
+class ModuleTest(models.Model):
+    classroom = models.ForeignKey(AiClassroom, on_delete=models.CASCADE, related_name='tests')
+    number = models.PositiveSmallIntegerField()
+    title = models.CharField(max_length=200)
+    duration_minutes = models.PositiveIntegerField(default=120)
+    instructions = models.TextField(blank=True, default='')
+
+    class Meta:
+        ordering = ['number']
+        constraints = [
+            models.UniqueConstraint(fields=['classroom', 'number'], name='unique_module_test'),
+        ]
+
+    def __str__(self):
+        return self.title
+
+    @property
+    def max_score(self):
+        return sum(question.marks for question in self.questions.all())
+
+
+class TestQuestion(models.Model):
+    MCQ = 'mcq'
+    SHORT = 'short'
+    LONG = 'long'
+    KIND_CHOICES = [
+        (MCQ, 'Multiple choice'),
+        (SHORT, 'Short answer'),
+        (LONG, 'Long answer'),
+    ]
+
+    test = models.ForeignKey(ModuleTest, on_delete=models.CASCADE, related_name='questions')
+    order = models.PositiveSmallIntegerField()
+    kind = models.CharField(max_length=10, choices=KIND_CHOICES)
+    prompt = models.TextField()
+    options = models.TextField(blank=True, default='')
+    answer_key = models.TextField(blank=True, default='')
+    marks = models.PositiveSmallIntegerField(default=1)
+    rubric = models.TextField(blank=True, default='')
+
+    class Meta:
+        ordering = ['order']
+
+    def __str__(self):
+        return self.prompt[:50]
+
+    def choice_list(self):
+        rows = []
+        for line in (self.options or '').splitlines():
+            cleaned = line.strip()
+            if len(cleaned) >= 3 and cleaned[1] == '.':
+                rows.append((cleaned[0], cleaned[3:].strip() if cleaned[2] == ' ' else cleaned[2:].strip()))
+        return rows
+
+
+class TestAttempt(models.Model):
+    test = models.ForeignKey(ModuleTest, on_delete=models.CASCADE, related_name='attempts')
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='test_attempts'
+    )
+    score = models.DecimalField(max_digits=6, decimal_places=2, default=0)
+    max_score = models.DecimalField(max_digits=6, decimal_places=2, default=0)
+    source = models.CharField(max_length=10, default=AiClassroom.DEMO)
+    submitted = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-submitted']
+
+    def __str__(self):
+        return f'{self.user_id} {self.score}'
+
+
+class TestResponse(models.Model):
+    attempt = models.ForeignKey(TestAttempt, on_delete=models.CASCADE, related_name='responses')
+    question = models.ForeignKey(TestQuestion, on_delete=models.CASCADE)
+    body = models.TextField(blank=True, default='')
+    awarded = models.DecimalField(max_digits=6, decimal_places=2, default=0)
+    feedback = models.TextField(blank=True, default='')
+
+    def __str__(self):
+        return self.body[:50]

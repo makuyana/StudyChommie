@@ -1,0 +1,15 @@
+{% extends 'main.html' %}
+
+{% block title %}Open an AI class{% endblock %}
+
+{% block content %}
+<main class="narrow">
+  <h1 class="page-title">Open an AI class</h1>
+  <p class="lede">Paste the syllabus, the exam format and the books. The tutor writes the week and opens the room</p>
+  <form class="card" method="post" action="" enctype="multipart/form-data" style="margin-top: 24px">
+    {% csrf_token %}
+    {% include 'baseapp/_fields.html' %}
+    <button class="btn btn-primary" type="submit">Open the class</button>
+  </form>
+</main>
+{% endblock %}
