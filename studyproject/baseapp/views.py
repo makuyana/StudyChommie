@@ -8,7 +8,7 @@ from django.urls import reverse
 from django.views.decorators.http import require_POST
 
 from .forms import MyUserCreationForm, RoomForm, UserForm
-from .models import ClassSession, Message, Reaction, Room, Topic, User
+from .models import AiClassroom, ClassSession, Message, Reaction, Room, Topic, User
 
 
 def _safe_next(raw):
@@ -88,6 +88,11 @@ def home(request):
         .order_by('pk')
         .first()
     )
+    ai_classrooms = (
+        AiClassroom.objects.select_related('room')
+        .annotate(lesson_count=Count('lessons', distinct=True), test_count=Count('tests', distinct=True))
+        .order_by('module_code')[:4]
+    )
 
     return render(
         request,
@@ -100,6 +105,7 @@ def home(request):
             'room_messages': activity[:8],
             'search_query': q,
             'demo_class': demo_class,
+            'ai_classrooms': ai_classrooms,
         },
     )
 

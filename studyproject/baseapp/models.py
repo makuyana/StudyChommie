@@ -376,6 +376,14 @@ class TestQuestion(models.Model):
     def __str__(self):
         return self.prompt[:50]
 
+    def choice_list(self):
+        rows = []
+        for line in (self.options or '').splitlines():
+            cleaned = line.strip()
+            if len(cleaned) >= 3 and cleaned[1] == '.':
+                rows.append((cleaned[0], cleaned[3:].strip() if cleaned[2] == ' ' else cleaned[2:].strip()))
+        return rows
+
 
 class TestAttempt(models.Model):
     test = models.ForeignKey(ModuleTest, on_delete=models.CASCADE, related_name='attempts')

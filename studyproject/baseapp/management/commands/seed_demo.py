@@ -1,5 +1,6 @@
 import tempfile
 from datetime import timedelta
+from decimal import Decimal
 from pathlib import Path
 
 from django.core.files import File
@@ -7,14 +8,18 @@ from django.core.management.base import BaseCommand
 from django.utils import timezone
 from PIL import Image, ImageDraw
 
+from baseapp.classroom_ai import COS_BOOKS, COS_EXAM, COS_SYLLABUS, demo_plan, open_classroom
 from baseapp.models import (
+    AiClassroom,
     ClassSession,
+    LessonCompletion,
     Listing,
     ListingPhoto,
     Message,
     Room,
     Share,
     TeammateCall,
+    TestAttempt,
     Topic,
     TutorExchange,
     User,
@@ -143,9 +148,53 @@ class Command(BaseCommand):
             },
         )
 
+        self._seed_ai(users)
+
         self.stdout.write(self.style.SUCCESS('Demo data is ready.'))
         self.stdout.write(f'Log in with thandi@studychommie.test and password {DEMO_PASSWORD}')
         self.stdout.write('The same password works for lerato@, sipho@ and aisha@studychommie.test')
+
+    def _seed_ai(self, users):
+        if AiClassroom.objects.filter(module_code='COS1511', module_name='Intro to Programming').exists():
+            return
+        spec = {
+            'module_code': 'COS1511',
+            'module_name': 'Intro to Programming',
+            'school': 'University of South Africa',
+            'syllabus': COS_SYLLABUS,
+            'exam_format': COS_EXAM,
+            'books': COS_BOOKS,
+        }
+        classroom = open_classroom(users['thandi'], spec, demo_plan(spec), AiClassroom.DEMO)
+        classroom.room.name = 'COS1511 tutor week'
+        classroom.room.save(update_fields=['name'])
+        classroom.room.participants.add(users['lerato'], users['sipho'], users['aisha'])
+        lessons = list(classroom.lessons.order_by('day_index'))
+        finished = {
+            'thandi': 5,
+            'lerato': 4,
+            'aisha': 3,
+            'sipho': 2,
+        }
+        for key, count in finished.items():
+            for lesson in lessons[:count]:
+                LessonCompletion.objects.get_or_create(lesson=lesson, user=users[key])
+        tests = list(classroom.tests.order_by('number'))
+        marks = {
+            'lerato': (Decimal('24'), Decimal('20')),
+            'thandi': (Decimal('18'), Decimal('22')),
+            'aisha': (Decimal('16'), Decimal('10')),
+            'sipho': (Decimal('12'), Decimal('14')),
+        }
+        for key, pair in marks.items():
+            for test, score in zip(tests, pair):
+                TestAttempt.objects.create(
+                    test=test,
+                    user=users[key],
+                    score=score,
+                    max_score=Decimal(test.max_score),
+                    source=AiClassroom.DEMO,
+                )
 
     def _users(self):
         specs = [

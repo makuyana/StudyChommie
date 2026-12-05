@@ -1,0 +1,64 @@
+{% extends 'main.html' %}
+{% load ui %}
+
+{% block title %}{{ classroom.module_code }} {{ classroom.module_name }}{% endblock %}
+
+{% block content %}
+<main class="stack">
+  <a class="back" href="{% url 'ai-classes' %}">{% icon "arrow-left" %} AI classes</a>
+  <p class="code">{{ classroom.module_code }}</p>
+  <h1 class="page-title">{{ classroom.module_name }}</h1>
+  <p class="room-sub">{% if classroom.school %}{{ classroom.school }} · {% endif %}Tutor host{% if classroom.source == 'demo' %} · Prepared example{% endif %}</p>
+  <div class="room-actions">
+    <a class="btn btn-secondary" href="{% url 'ai-board' classroom.id %}">Leaderboard</a>
+    <a class="btn btn-quiet" href="{% url 'room' classroom.room.id %}">Room</a>
+  </div>
+
+  <section class="section-block">
+    <h2>Course plan</h2>
+    <p class="prose" style="white-space: pre-wrap">{{ classroom.plan }}</p>
+  </section>
+
+  <section class="section-block">
+    <div class="section-head">
+      <h2>This week</h2>
+      {% if request.user.is_authenticated %}
+      <p class="meta">{{ done_ids|length }} of {{ lesson_total }} lessons done</p>
+      {% endif %}
+    </div>
+    <div class="list-panel">
+      {% for lesson in lessons %}
+      <a class="room-row" href="{% url 'ai-lesson' classroom.id lesson.id %}">
+        <span class="code">{{ lesson.on_date|date:"D j M" }}</span>
+        <span>
+          <span class="room-name">{{ lesson.day_name }}. {{ lesson.title }}</span>
+          <span class="room-sub">{% if lesson.id in done_ids %}Done{% else %}Lesson{% endif %}</span>
+        </span>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="section-block">
+    <h2>Tests</h2>
+    <div class="list-panel" style="margin-top: 12px">
+      {% for test in tests %}
+      <a class="room-row" href="{% url 'ai-test' classroom.id test.number %}">
+        <span class="code">{{ test.duration_minutes }} min</span>
+        <span>
+          <span class="room-name">{{ test.title }}</span>
+          <span class="room-sub">Test {{ test.number }}</span>
+        </span>
+      </a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="section-block">
+    <h2>Exam format</h2>
+    <p class="prose" style="white-space: pre-wrap">{{ classroom.exam_format }}</p>
+    <h2 style="margin-top: 24px">Books</h2>
+    <p class="prose" style="white-space: pre-wrap">{{ classroom.books }}</p>
+  </section>
+</main>
+{% endblock %}

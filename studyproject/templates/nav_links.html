@@ -1,5 +1,6 @@
 {% with name=request.resolver_match.url_name %}
 <a class="nav-link {% if name == 'home' or name == 'room' or name == 'create-room' or name == 'update-room' or name == 'class-create' or name == 'share-create' or name == 'tutor-class' or name == 'topics' or name == 'activity' %}is-active{% endif %}" href="{% url 'home' %}">Rooms</a>
+<a class="nav-link {% if name == 'ai-classes' or name == 'ai-create' or name == 'ai-classroom' or name == 'ai-lesson' or name == 'ai-test' or name == 'ai-result' or name == 'ai-board' %}is-active{% endif %}" href="{% url 'ai-classes' %}">AI classes</a>
 <a class="nav-link {% if name == 'teammates' or name == 'teammate-create' %}is-active{% endif %}" href="{% url 'teammates' %}">Teammates</a>
 <a class="nav-link {% if name == 'market' or name == 'listing' or name == 'listing-create' or name == 'listing-edit' %}is-active{% endif %}" href="{% url 'market' %}">Market</a>
 {% endwith %}

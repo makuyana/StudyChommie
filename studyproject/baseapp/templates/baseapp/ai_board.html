@@ -1,0 +1,43 @@
+{% extends 'main.html' %}
+
+{% block title %}Leaderboard{% endblock %}
+
+{% block content %}
+<main class="stack">
+  <a class="back" href="{% url 'ai-classroom' classroom.id %}">{{ classroom.module_code }}</a>
+  <h1 class="page-title">Leaderboard</h1>
+  <p class="lede">Ranked by test scores, then by lessons finished</p>
+  <div class="card" style="margin-top: 24px; padding: 8px 16px">
+    <table class="board">
+      <thead>
+        <tr>
+          <th>Rank</th>
+          <th>Student</th>
+          {% for test in tests %}
+          <th class="num">Test {{ test.number }}</th>
+          {% endfor %}
+          <th class="num">Total</th>
+          <th class="num">Lessons</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+        <tr class="{% if row.lead %}is-lead{% endif %} {% if row.top %}is-top{% endif %}">
+          <td class="rank">{{ row.rank }}</td>
+          <td><a href="{% url 'user-profile' row.user.id %}">{{ row.user.name|default:row.user.username }}</a></td>
+          {% for score in row.tests %}
+          <td class="num">{% if score != None %}{{ score|floatformat:"-2" }}{% else %}0{% endif %}</td>
+          {% endfor %}
+          <td class="num">{{ row.score|floatformat:"-2" }}</td>
+          <td class="num">{{ row.lessons }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+          <td colspan="5">No scores yet</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</main>
+{% endblock %}

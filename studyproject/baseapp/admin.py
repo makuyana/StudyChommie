@@ -1,10 +1,13 @@
 from django.contrib import admin
 
 from .models import (
+    AiClassroom,
     ClassSession,
+    Lesson,
     Listing,
     ListingPhoto,
     Message,
+    ModuleTest,
     Reaction,
     Room,
     Share,
@@ -25,3 +28,6 @@ admin.site.register(TeammateCall)
 admin.site.register(Listing)
 admin.site.register(ListingPhoto)
 admin.site.register(TutorExchange)
+admin.site.register(AiClassroom)
+admin.site.register(Lesson)
+admin.site.register(ModuleTest)
