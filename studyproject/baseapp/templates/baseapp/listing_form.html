@@ -1,0 +1,20 @@
+{% extends 'main.html' %}
+
+{% block title %}{% if listing %}Edit listing{% else %}List something{% endif %}{% endblock %}
+
+{% block content %}
+<main class="narrow">
+  <h1 class="page-title">{% if listing %}Edit listing{% else %}List something{% endif %}</h1>
+  <p class="lede">Students arrange payment themselves. Do not put card details here</p>
+  <form class="card" method="post" action="" enctype="multipart/form-data" style="margin-top: 24px">
+    {% csrf_token %}
+    {% include 'baseapp/_fields.html' %}
+    <div class="field-row">
+      <label for="photos">Photos</label>
+      <input id="photos" class="file-field" type="file" name="photos" accept="image/*" multiple>
+      <p class="help">Up to 6 photos</p>
+    </div>
+    <button class="btn btn-primary" type="submit">{% if listing %}Save{% else %}Publish listing{% endif %}</button>
+  </form>
+</main>
+{% endblock %}

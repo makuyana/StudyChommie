@@ -1,0 +1,38 @@
+{% extends 'main.html' %}
+{% load ui %}
+
+{% block title %}Teammates{% endblock %}
+
+{% block content %}
+<main class="stack">
+  <div class="section-head">
+    <h1>Looking for <span class="mark">teammates</span></h1>
+  </div>
+  <p class="lede">Post a course, a school and what you need for the project</p>
+  <div class="actions">
+    <a class="btn btn-primary" href="{% url 'teammate-create' %}">Post a call</a>
+  </div>
+  <div class="list-panel" style="margin-top: 32px">
+    {% for call in calls %}
+    <article class="share-row">
+      <div>
+        <span class="room-name">{{ call.title }}</span>
+        <span class="room-sub">
+          {% if call.course %}{{ call.course }}{% endif %}{% if call.course and call.school %} · {% endif %}{% if call.school %}{{ call.school }}{% endif %}
+        </span>
+        <p class="prose">{{ call.detail }}</p>
+        <a class="person" href="{% url 'user-profile' call.user.id %}">
+          {% face call.user %}
+          <span class="person-name">{{ call.user.name|default:call.user.username }}</span>
+        </a>
+      </div>
+      {% if request.user == call.user %}
+      <a class="btn btn-quiet" href="{% url 'teammate-delete' call.id %}">Delete</a>
+      {% endif %}
+    </article>
+    {% empty %}
+    <p class="empty">No calls yet</p>
+    {% endfor %}
+  </div>
+</main>
+{% endblock %}

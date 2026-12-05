@@ -1,0 +1,20 @@
+<div class="book">
+  <div class="book-spread">
+    <div class="spine"></div>
+    <div class="book-page">
+      <p class="book-kicker">COS1511</p>
+      <p class="book-line">Trace the loop. Write what it prints.</p>
+      <p class="book-line"><span class="marked">total starts at 0 and i climbs</span></p>
+      <p class="book-line">0, then 1, then 3, then 6</p>
+      {% if demo_class %}
+      <a class="slip" href="{% url 'tutor-class' demo_class.room_id demo_class.id %}">
+      {% else %}
+      <div class="slip">
+      {% endif %}
+        <p class="slip-label">Next class</p>
+        <p class="slip-title">Tutor class</p>
+        <p class="slip-time">{% if demo_class %}{{ demo_class.starts_at|date:"D j M, H:i" }}{% else %}In the room{% endif %}</p>
+      {% if demo_class %}</a>{% else %}</div>{% endif %}
+    </div>
+  </div>
+</div>

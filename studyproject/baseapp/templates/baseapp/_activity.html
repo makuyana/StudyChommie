@@ -1,0 +1,17 @@
+{% load ui %}
+<p class="side-title">Activity</p>
+{% for message in room_messages %}
+<article class="activity-item">
+  <a class="person" href="{% url 'user-profile' message.user.id %}">
+    {% face message.user %}
+    <span>
+      <span class="person-name">{{ message.user.name|default:message.user.username }}</span>
+      <span class="meta">{{ message.created|timesince }} ago</span>
+    </span>
+  </a>
+  <p>In <a class="text-link" href="{% url 'room' message.room.id %}">{{ message.room.name }}</a></p>
+</article>
+{% empty %}
+<p class="empty">No messages yet</p>
+{% endfor %}
+<p style="margin-top: 12px"><a class="text-link" href="{% url 'activity' %}">All activity</a></p>

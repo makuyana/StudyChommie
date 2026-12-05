@@ -1,0 +1,59 @@
+{% extends 'main.html' %}
+{% load ui %}
+
+{% block title %}{{ listing.title }}{% endblock %}
+
+{% block content %}
+<main class="page">
+  <a class="back" href="{% url 'market' %}">{% icon "arrow-left" %} Market</a>
+  <div class="detail" style="margin-top: 16px">
+    <div>
+      {% if listing.photos.all %}
+      <div class="photo-frame">
+        {% for photo in listing.photos.all %}
+          {% if forloop.first %}
+          <img class="hero-photo" src="{{ photo.image.url }}" alt="{{ listing.title }}">
+          {% endif %}
+        {% endfor %}
+        {% if listing.photos.count > 1 %}
+        <div class="thumbs">
+          {% for photo in listing.photos.all %}
+            {% if not forloop.first %}
+            <img class="thumb" src="{{ photo.image.url }}" alt="">
+            {% endif %}
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+    <div>
+      <p class="meta">{{ listing.get_condition_display }}</p>
+      <h1 class="page-title">{{ listing.title }}</h1>
+      <p class="price-lg" style="margin-top: 12px">{{ listing.price|rands }}</p>
+      {% if listing.description %}<p class="prose">{{ listing.description }}</p>{% endif %}
+      <section class="card" style="margin-top: 24px">
+        <p class="side-title">Seller</p>
+        <a class="member" href="{% url 'user-profile' listing.seller.id %}">
+          {% face listing.seller %}
+          <span class="member-copy">
+            <span class="person-name">{{ listing.seller.name|default:listing.seller.username }}</span>
+            <span class="room-sub">{% if listing.seller.course %}{{ listing.seller.course }}{% endif %}{% if listing.seller.course and listing.seller.school %} · {% endif %}{% if listing.seller.school %}{{ listing.seller.school }}{% endif %}</span>
+          </span>
+        </a>
+      </section>
+      <section class="card" style="margin-top: 16px">
+        <h2>Contact the seller</h2>
+        <p class="contact">{{ listing.contact }}</p>
+        <p class="prose">StudyChommie does not take payment or card details. You arrange that with the seller.</p>
+        {% if request.user == listing.seller %}
+        <div class="actions">
+          <a class="btn btn-secondary" href="{% url 'listing-edit' listing.id %}">Edit</a>
+          <a class="btn btn-quiet" href="{% url 'listing-delete' listing.id %}">Delete</a>
+        </div>
+        {% endif %}
+      </section>
+    </div>
+  </div>
+</main>
+{% endblock %}

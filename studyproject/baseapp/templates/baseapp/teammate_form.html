@@ -1,0 +1,15 @@
+{% extends 'main.html' %}
+
+{% block title %}Post a call{% endblock %}
+
+{% block content %}
+<main class="narrow">
+  <h1 class="page-title">Post a call</h1>
+  <p class="lede">Say the course, the school and what the project still needs</p>
+  <form class="card" method="post" action="" style="margin-top: 24px">
+    {% csrf_token %}
+    {% include 'baseapp/_fields.html' %}
+    <button class="btn btn-primary" type="submit">Post</button>
+  </form>
+</main>
+{% endblock %}

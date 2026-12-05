@@ -1,3 +1,4 @@
+from django.shortcuts import get_object_or_404
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from baseapp.models import Room
@@ -15,7 +16,9 @@ def getRoutes(request):
 
 
 @api_view(['GET'])
-def getRooms(request, pk):
-    rooms = Room.objects.get(id=pk)
-    serializer = RoomSerializer(rooms, many=False)
-    return Response(serializer.data)
+def getRooms(request, pk=None):
+    if pk is None:
+        rooms = Room.objects.all()
+        return Response(RoomSerializer(rooms, many=True).data)
+    room = get_object_or_404(Room, id=pk)
+    return Response(RoomSerializer(room, many=False).data)

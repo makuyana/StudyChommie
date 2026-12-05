@@ -1,0 +1,60 @@
+{% extends 'main.html' %}
+{% load ui %}
+
+{% block title %}{{ session.title }}{% endblock %}
+
+{% block content %}
+<main class="narrow">
+  <a class="back" href="{% url 'room' room.id %}">{% icon "arrow-left" %} {{ room.module_code|default:room.name }}</a>
+  <h1 class="page-title">{{ session.title }}</h1>
+  {% if tutor_live %}
+  <p class="lede">Questions go to the tutor for {{ room.module_code|default:room.name }}</p>
+  {% else %}
+  <p class="lede">No API key is set, so answers are prepared examples for {{ room.module_code|default:room.name }}</p>
+  {% endif %}
+  <p class="meta" style="margin-top: 8px">{{ session.starts_at|date:"D j M, H:i" }}</p>
+
+  <section style="margin-top: 32px">
+    {% for exchange in exchanges %}
+    <article class="exchange">
+      <p class="meta">
+        {% if exchange.user %}{{ exchange.user.name|default:exchange.user.username }}{% else %}Student{% endif %}
+        asked · {{ exchange.created|timesince }} ago
+      </p>
+      <p style="margin-top: 8px">{{ exchange.question }}</p>
+      <p class="meta" style="margin-top: 16px">{% if exchange.source == 'demo' %}Prepared example{% else %}Tutor{% endif %}</p>
+      <div class="answer">{{ exchange.answer }}</div>
+    </article>
+    {% empty %}
+    <p class="empty">No questions yet</p>
+    {% endfor %}
+  </section>
+
+  {% if request.user.is_authenticated %}
+  <form method="post" action="" style="margin-top: 24px">
+    {% csrf_token %}
+    <div class="field-row">
+      <label for="question">Question</label>
+      <textarea class="field" id="question" name="question" rows="4" maxlength="4000"></textarea>
+    </div>
+    <button class="btn btn-primary" type="submit">Ask</button>
+  </form>
+  <div class="tries">
+    <form method="post" action="">
+      {% csrf_token %}
+      <button type="submit" name="question" value="How does a for loop keep a running total?">How does a for loop keep a running total?</button>
+    </form>
+    <form method="post" action="">
+      {% csrf_token %}
+      <button type="submit" name="question" value="What is a function in Python?">What is a function in Python?</button>
+    </form>
+    <form method="post" action="">
+      {% csrf_token %}
+      <button type="submit" name="question" value="How do I use a variable?">How do I use a variable?</button>
+    </form>
+  </div>
+  {% else %}
+  <p class="prose"><a class="btn btn-primary" href="{% url 'login' %}?next={{ request.path }}">Log in to ask</a></p>
+  {% endif %}
+</main>
+{% endblock %}

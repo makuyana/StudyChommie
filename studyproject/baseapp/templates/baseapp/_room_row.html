@@ -1,0 +1,10 @@
+<a class="room-row" href="{% url 'room' room.id %}">
+  <span class="code">{{ room.module_code }}</span>
+  <span>
+    <span class="room-name">{{ room.name }}</span>
+    <span class="room-sub">
+      {% if room.school %}{{ room.school }}{% endif %}{% if room.school and room.host %} · {% endif %}{% if room.host %}{{ room.host.name|default:room.host.username }}{% endif %}
+    </span>
+  </span>
+  <span class="meta">{{ room.member_count }} joined</span>
+</a>

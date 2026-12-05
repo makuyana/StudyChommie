@@ -1,51 +1,64 @@
-
 {% extends 'main.html' %}
+{% load ui %}
+
+{% block title %}{{ profile.name|default:profile.username }}{% endblock %}
 
 {% block content %}
-<main class="profile-page layout layout--3">
-  <div class="container">
-    <!-- Topics Start -->
-    {% include 'baseapp/topics_components.html' %}
-    <!-- Topics End -->
-
-    <!-- Room List Start -->
-    <div class="roomList">
-      <div class="profile">
-        <div class="profile__avatar">
-          <div class="avatar avatar--large active">
-            <img src="{{user.avatar.url}}" />
-          </div>
-        </div>
-        <div class="profile__info">
-          <h3>{{user.name}}</h3>
-          <p>@{{user.username}}</p>
-          {% if request.user == user %}
-          <a href="" class="btn btn--main btn--pill">Edit Profile</a>
-          {% endif %}
-        </div>
-        <div class="profile__about">
-          <h3>About</h3>
-          <p>
-            hi<!-- {{user.bio}} Hi -->
-          </p>
-        </div>
+<div class="page">
+  <header class="profile-head">
+    {% face profile 'lg' %}
+    <div>
+      <h1 class="page-title">{{ profile.name|default:profile.username }}</h1>
+      <p class="room-sub">
+        {% if profile.course %}{{ profile.course }}{% endif %}{% if profile.course and profile.school %} · {% endif %}{% if profile.school %}{{ profile.school }}{% endif %}
+      </p>
+      {% if profile.bio %}<p class="prose">{{ profile.bio }}</p>{% endif %}
+      {% if request.user == profile %}
+      <div class="actions">
+        <a class="btn btn-secondary" href="{% url 'update-user' %}">Edit profile</a>
       </div>
-
-      <div class="roomList__header">
-        <div>
-          <h2>Study Rooms Hosted by dennis_ivy</a>
-          </h2>
-        </div>
-      </div>
-      {% include 'baseapp/feed_components.html' %}
-
-
+      {% endif %}
     </div>
-    <!-- Room List End -->
+  </header>
 
-    <!-- Activities Start -->
-    {% include 'baseapp/activity_component.html' %}
-    <!-- Activities End -->
-  </div>
-</main>
-{% endblock content %}
+  <section>
+    <div class="section-head">
+      <h2>Rooms hosted</h2>
+    </div>
+    <div class="list-panel">
+      {% for room in rooms %}
+        {% include 'baseapp/_room_row.html' %}
+      {% empty %}
+      <p class="empty">No rooms hosted</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  {% if joined %}
+  <section class="section-block">
+    <div class="section-head">
+      <h2>Joined</h2>
+    </div>
+    <div class="list-panel">
+      {% for room in joined %}
+        {% include 'baseapp/_room_row.html' %}
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="section-block">
+    <div class="section-head">
+      <h2>Recent messages</h2>
+    </div>
+    {% for message in room_messages %}
+    <article class="activity-item">
+      <p>In <a class="text-link" href="{% url 'room' message.room.id %}">{{ message.room.name }}</a></p>
+      <p>{{ message.body }}</p>
+    </article>
+    {% empty %}
+    <p class="empty">No messages yet</p>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}
