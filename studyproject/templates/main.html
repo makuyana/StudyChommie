@@ -1,42 +1,29 @@
-
 <!DOCTYPE html>
 {% load static %}
 <html lang="en">
-
 <head>
-    <meta charset="UTF-8" />
-    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="shortcut icon" href="assets/favicon.ico" type="image/x-icon" />
-    <link rel="stylesheet" href="{% static 'styles/style.css' %}" />
-    <title>StudyBuddy - Find study partners around the world!</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Rooms{% endblock %} · StudyChommie</title>
+  <link rel="icon" href="{% static 'images/favicon.ico' %}">
+  <link rel="stylesheet" href="{% static 'styles/app.css' %}">
 </head>
-
 <body>
-
-    {% include 'navbar.html' %}
-
-    {% if messages %}
-    <ul class="messages">
-        {% for message in messages %}
-        <li>{{ message }}</li>
-        {% endfor %}
-    </ul>
-    {% endif %}
-
-    {% block content %}
-
-
-    {% endblock %}
-
-    <script src="{% static 'js/script.js' %}"></script>
+  <a class="skip" href="#content">Skip to content</a>
+  {% include 'navbar.html' %}
+  {% if messages %}
+  <div class="banners">
+    {% for message in messages %}
+    <p class="banner banner-{{ message.tags }}" role="status">{{ message }}</p>
+    {% endfor %}
+  </div>
+  {% endif %}
+  <div id="content">
+    {% block content %}{% endblock %}
+  </div>
+  <footer class="site-foot">
+    <p>StudyChommie · rooms for South African students</p>
+  </footer>
+  <script src="{% static 'js/script.js' %}"></script>
 </body>
-
 </html>
-
-
-
-
-
-    
- 
